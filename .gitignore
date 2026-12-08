@@ -1,0 +1,14 @@
+node_modules/
+dist/
+reports/
+public/brand/
+public/decks/index.json
+src/theme/
+.DS_Store
+exports/
+
+# Локальні налаштування
+.env*
+.vercel/
+.claude/settings.local.json
+*.log

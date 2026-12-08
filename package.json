@@ -1,0 +1,29 @@
+{
+  "name": "univer-slides",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Кросплатформне презентаційне середовище на Reveal.js з підтримкою цифрової доступності та автоматичною адаптацією під брендбук",
+  "type": "module",
+  "scripts": {
+    "prepare-content": "node scripts/build-theme.mjs && node scripts/build-index.mjs",
+    "dev": "npm run prepare-content && vite",
+    "build": "npm run prepare-content && npm run lint && vite build",
+    "preview": "vite preview",
+    "lint": "node scripts/lint-decks.mjs",
+    "audit": "node scripts/audit.mjs",
+    "pdf": "node scripts/export-pdf.mjs",
+    "new": "node scripts/new-deck.mjs"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.0",
+    "reveal.js": "^6.0.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.65.1",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

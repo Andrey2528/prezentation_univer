@@ -1,0 +1,189 @@
+/* Редактор: шапка + три колонки (слайди | текст | перегляд і перевірка) */
+
+body.editor-page { height: 100vh; overflow: hidden; }
+body.editor-page #app { height: 100%; display: flex; flex-direction: column; }
+
+.ed-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--brand-surface);
+  color: var(--brand-text-on-surface);
+  border-bottom: 4px solid var(--brand-secondary);
+}
+.ed-meta { display: flex; gap: 12px; flex: 1; min-width: 280px; }
+.ed-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.ed-field:first-child { flex: 2; }
+.ed-field:last-child { flex: 1; }
+.ed-field input {
+  flex: 1;
+  min-width: 0;
+  font: 600 16px/1.3 var(--font-body);
+  padding: 8px 10px;
+  border: 2px solid var(--brand-text-muted);
+  border-radius: 8px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+.ed-status { font-size: 14px; color: var(--brand-text-muted); min-width: 110px; }
+.ed-header-actions { display: flex; gap: 8px; }
+
+.ed-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 230px minmax(340px, 1fr) minmax(380px, 1.15fr);
+}
+.ed-main > * { min-height: 0; min-width: 0; overflow: auto; padding: 14px 16px; }
+
+.ed-panel-title {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--brand-heading);
+}
+
+/* --- Список слайдів --- */
+.ed-slides {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--brand-surface);
+  background: var(--brand-bg);
+  padding-bottom: 80px !important; /* місце для кнопки доступності */
+}
+.ed-slides ol { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.ed-slide-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--brand-surface);
+  color: var(--brand-text-on-surface);
+  font: 400 14px/1.35 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ed-slide-btn:hover { border-color: var(--brand-text-muted); }
+.ed-slide-btn.is-current { border-color: var(--brand-primary); background: var(--brand-bg); font-weight: 600; }
+.ed-slide-num {
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ed-slide-name { overflow-wrap: anywhere; }
+.ed-slide-actions { display: grid; gap: 8px; }
+.ed-slide-tools { display: flex; gap: 6px; }
+
+/* --- Редагування --- */
+.ed-edit { display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--brand-surface); }
+.ed-edit-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ed-edit-top .ed-panel-title { margin: 0; }
+.ed-layout { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.ed-layout select {
+  font: 400 15px var(--font-body);
+  padding: 6px 8px;
+  border: 2px solid var(--brand-text-muted);
+  border-radius: 8px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+.ed-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn-tool { min-height: 34px; padding: 4px 10px; font-size: 14px; border-width: 1px; }
+.ed-text,
+.ed-notes {
+  width: 100%;
+  font: 400 16px/1.55 var(--font-mono);
+  padding: 12px 14px;
+  border: 2px solid var(--brand-text-muted);
+  border-radius: 10px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  resize: vertical;
+  tab-size: 2;
+}
+.ed-text { flex: 1; min-height: 260px; }
+.ed-notes { font-family: var(--font-body); font-size: 15px; min-height: 80px; flex: none; }
+.ed-notes-label { font-weight: 600; font-size: 14px; }
+.ed-notes-label small { font-weight: 400; color: var(--brand-text-muted); }
+.ed-help { font-size: 14px; color: var(--brand-text-muted); }
+.ed-help summary { cursor: pointer; font-weight: 600; color: var(--brand-heading); }
+.ed-help ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
+.ed-help li { margin: 4px 0; }
+
+/* --- Перегляд --- */
+.ed-preview { background: var(--brand-surface); color: var(--brand-text-on-surface); }
+.ed-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
+  background: var(--brand-bg);
+}
+.ed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ed-overflow {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  border-left: 5px solid var(--brand-secondary);
+  font-size: 14px;
+}
+.ed-checks { margin-top: 18px; }
+.ed-checks-summary { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--brand-text-on-surface); }
+.ed-checks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ed-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ed-check > span:nth-child(2) { flex: 1; }
+.ed-check-icon { flex: none; font-weight: 700; }
+.ed-check-error { border-left: 5px solid #B00020; }
+.ed-check-warn { border-left: 5px solid var(--brand-secondary); }
+.ed-check-ok { border-left: 5px solid #1E7F45; }
+
+/* Живий перегляд усередині iframe: без кнопки доступності та зайвих елементів */
+html.is-preview .reveal .slide-number { display: none !important; }
+
+/* --- Менші екрани --- */
+@media (max-width: 1180px) {
+  .ed-main { grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto auto; overflow: auto; }
+  .ed-main > * { overflow: visible; }
+  .ed-preview { grid-column: 1 / -1; }
+  .ed-frame { max-width: 720px; }
+  body.editor-page { height: auto; overflow: auto; }
+}
+@media (max-width: 720px) {
+  .ed-main { grid-template-columns: minmax(0, 1fr); }
+  .ed-header-actions { flex-wrap: wrap; }
+  .ed-slides { padding-bottom: 14px !important; }
+  .ed-slides ol { grid-auto-flow: column; grid-auto-columns: 180px; overflow-x: auto; padding-bottom: 6px; }
+  .ed-meta { flex-direction: column; }
+}

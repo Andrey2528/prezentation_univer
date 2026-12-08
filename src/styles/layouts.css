@@ -1,0 +1,121 @@
+/* Шаблони слайдів за брендбуком. Обираються автоматично (classifySlide) або явно:
+   <!-- .slide: class="layout-section" --> */
+
+/* --- Титульний: як у шаблоні ХДУ — темно-синє тло, герб, назва університету, жовта лінія --- */
+.reveal .slides section.layout-title {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: calc(var(--slide-padding) * 0.6);
+  color: var(--brand-on-primary);
+  /* біла смуга зверху зліва, жовта й біла смуги знизу — геометрія титульного слайда шаблону */
+  background:
+    linear-gradient(var(--brand-secondary), var(--brand-secondary)) left bottom / 31% 28px no-repeat,
+    linear-gradient(var(--brand-bg), var(--brand-bg)) left bottom / 100% 28px no-repeat,
+    linear-gradient(var(--brand-bg), var(--brand-bg)) left top / 69% 28px no-repeat,
+    var(--brand-primary);
+}
+.reveal .layout-title h1 {
+  color: var(--brand-on-primary);
+  max-width: 90%;
+  margin-inline: auto;
+}
+.reveal .layout-title p { color: var(--brand-on-primary); }
+.reveal .layout-title h1 + p {
+  color: var(--brand-title-accent);
+  font-weight: 600;
+}
+.reveal .layout-title .brand-title-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.reveal .layout-title .brand-title-head::after {
+  content: '';
+  width: 300px;
+  height: 4px;
+  margin-top: 6px;
+  background: var(--brand-secondary);
+}
+.reveal .layout-title .brand-title-logo {
+  height: 130px;
+  width: auto;
+}
+.reveal .layout-title .brand-title-org {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.reveal .layout-title .brand-title-body {
+  margin-block: auto;
+  width: 100%;
+}
+
+/* --- Розділ: суцільне темно-синє тло, жовтий блок праворуч (як у шаблоні) --- */
+.reveal .slides section.layout-section {
+  justify-content: center;
+  background:
+    linear-gradient(var(--brand-secondary), var(--brand-secondary)) right bottom / 28px 42% no-repeat,
+    var(--brand-primary);
+  color: var(--brand-on-primary);
+  padding-right: calc(var(--slide-padding) + 40px);
+}
+.reveal .layout-section h2 { font-size: var(--fs-h1); color: var(--brand-on-primary); }
+.reveal .layout-section p { color: var(--brand-on-primary); font-size: 1.05em; }
+.reveal .layout-section a { color: var(--brand-on-primary); }
+.reveal .layout-section .brand-header,
+.reveal .layout-section .brand-footer { color: var(--brand-on-primary); }
+.reveal .layout-section .brand-squares i:nth-child(3) { background: var(--brand-on-primary); }
+
+/* --- Цитата --- */
+.reveal .slides section.layout-quote { justify-content: center; }
+.reveal .layout-quote blockquote {
+  font-size: 1.25em;
+  padding: 0.8em 1.1em;
+}
+
+/* --- Зображення на весь слайд --- */
+.reveal .layout-image > p:has(img, video) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+/* --- Текст + зображення (дві колонки) --- */
+.reveal .layout-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5em;
+  align-items: center;
+}
+.reveal .layout-col-visual {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.reveal .layout-col-visual p {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reveal .layout-col-visual img,
+.reveal .layout-col-visual video,
+.reveal .layout-image > p > img,
+.reveal .layout-image > p > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

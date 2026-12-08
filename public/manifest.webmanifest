@@ -1,0 +1,11 @@
+{
+  "name": "Презентації університету",
+  "short_name": "Презентації",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1F4E8C",
+  "icons": [{ "src": "brand/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

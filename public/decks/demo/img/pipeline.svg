@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" font-family="Arial, sans-serif" font-size="20">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1B1F24"/></marker></defs>
+  <g stroke="#1F4E8C" stroke-width="3" fill="#F1F4F9">
+    <rect x="20" y="20" width="230" height="70" rx="10"/>
+    <rect x="310" y="20" width="230" height="70" rx="10"/>
+    <rect x="165" y="170" width="230" height="80" rx="10" fill="#1F4E8C"/>
+    <rect x="20" y="320" width="160" height="70" rx="10"/>
+    <rect x="200" y="320" width="160" height="70" rx="10"/>
+    <rect x="380" y="320" width="160" height="70" rx="10"/>
+  </g>
+  <g stroke="#1B1F24" stroke-width="2.5" marker-end="url(#a)">
+    <path d="M135 90 230 168"/><path d="M425 90 330 168"/>
+    <path d="M230 250 110 318"/><path d="M280 250 280 318"/><path d="M330 250 450 318"/>
+  </g>
+  <g fill="#1B1F24" text-anchor="middle">
+    <text x="135" y="62">tokens.json</text>
+    <text x="425" y="62">slides.md</text>
+    <text x="280" y="217" fill="#fff" font-weight="bold">Reveal.js + тема</text>
+    <text x="100" y="362">Веб / PWA</text>
+    <text x="280" y="362">PDF</text>
+    <text x="460" y="362">Аудит</text>
+  </g>
+</svg>
