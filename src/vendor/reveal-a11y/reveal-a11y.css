@@ -1,0 +1,59 @@
+/* reveal-a11y — стилі посилань для пропуску (адаптація helper.css, MIT © Marcy Sutton).
+   Посилання приховані за межами екрана й з'являються лише при фокусі з клавіатури. */
+
+.a11y-skip-link,
+.reveal .a11y-toc {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 40;
+  transform: translateX(-200vw);
+  font: 600 1rem/1.4 Montserrat, system-ui, sans-serif;
+  background: var(--brand-surface, #fff);
+  color: var(--brand-text-on-surface, var(--brand-text, #111));
+  border: 2px solid var(--brand-link, #1f4e8c);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+
+.a11y-skip-link {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  text-decoration: underline;
+}
+
+.a11y-skip-link:focus,
+.reveal .a11y-toc.is-open,
+.reveal .a11y-toc:focus-within {
+  transform: none;
+}
+
+.reveal .a11y-toc {
+  max-height: calc(100vh - 1rem);
+  max-width: min(32rem, calc(100vw - 1rem));
+  overflow: auto;
+  padding: 0.5rem;
+}
+
+.reveal .a11y-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reveal .a11y-toc a {
+  display: block;
+  padding: 0.35rem 0.6rem;
+  color: inherit;
+  border-radius: 4px;
+}
+
+.reveal .a11y-toc a:focus-visible {
+  outline: 3px solid var(--brand-link, #1f4e8c);
+  outline-offset: 1px;
+}
+
+@media print {
+  .a11y-skip-link,
+  .reveal .a11y-toc { display: none !important; }
+}

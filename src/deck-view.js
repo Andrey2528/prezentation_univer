@@ -3,6 +3,8 @@
 import Reveal from 'reveal.js';
 import RevealMarkdown from 'reveal.js/plugin/markdown';
 import RevealNotes from 'reveal.js/plugin/notes';
+import RevealA11y from './vendor/reveal-a11y/index.js';
+import './vendor/reveal-a11y/reveal-a11y.css';
 
 import brand from './theme/brand.json';
 import { parseFrontMatter } from './frontmatter.js';
@@ -137,7 +139,8 @@ export async function renderDeck(id, { onError }) {
     transition: prefs.reducedMotion ? 'none' : 'slide',
     scrollActivationWidth: 600,
     ...(params.get('view') === 'scroll' ? { view: 'scroll' } : {}),
-    plugins: [RevealMarkdown, createBrandPlugin({ brand, deckMeta: meta }), RevealNotes],
+    // reveal-a11y — після brand-plugin, щоб використати вже готові підписи слайдів
+    plugins: [RevealMarkdown, createBrandPlugin({ brand, deckMeta: meta }), RevealA11y(), RevealNotes],
   });
 
   localizeControls(revealEl);
