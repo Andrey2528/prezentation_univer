@@ -51,13 +51,16 @@ export function initA11yPanel({ onChange, deckId } = {}) {
   else viewUrl.searchParams.set('view', 'scroll');
 
   const wrap = document.createElement('div');
-  wrap.className = 'a11y';
+  // На сторінці презентації кнопки — у правому верхньому куті (унизу ліворуч — футер слайда)
+  wrap.className = deckId ? 'a11y a11y--deck' : 'a11y';
   wrap.setAttribute('data-prevent-swipe', '');
   wrap.innerHTML = `
-    <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel"
-      aria-keyshortcuts="Alt+A" title="Налаштування доступності (Alt+A)">
-      ${ICON}<span class="sr-only">Налаштування доступності</span>
-    </button>
+    <div class="a11y-bar">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel"
+        aria-keyshortcuts="Alt+A" title="Налаштування доступності (Alt+A)">
+        ${ICON}<span class="a11y-toggle-text">Доступність</span>
+      </button>
+    </div>
     <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
       <div class="a11y-head">
         <h2 id="a11y-title">Доступність</h2>

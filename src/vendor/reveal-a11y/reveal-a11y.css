@@ -48,6 +48,27 @@
   border-radius: 4px;
 }
 
+.reveal .a11y-toc a[aria-current] {
+  font-weight: 700;
+  background: var(--brand-bg, #fff);
+}
+
+/* Відкритий кнопкою «Зміст слайдів» — під кнопками у правому верхньому куті */
+.reveal .a11y-toc.is-open {
+  left: auto;
+  right: 0.75rem;
+  top: 68px;
+  max-height: calc(100vh - 80px);
+}
+
+/* Кнопка без панелі доступності (запасний варіант) */
+.a11y-toc-button.is-standalone {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 40;
+}
+
 .reveal .a11y-toc a:focus-visible {
   outline: 3px solid var(--brand-link, #1f4e8c);
   outline-offset: 1px;
@@ -55,5 +76,6 @@
 
 @media print {
   .a11y-skip-link,
-  .reveal .a11y-toc { display: none !important; }
+  .reveal .a11y-toc,
+  .a11y-toc-button { display: none !important; }
 }

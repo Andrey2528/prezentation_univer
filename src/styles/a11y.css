@@ -5,22 +5,40 @@
   line-height: 1.4;
   color: var(--brand-text);
 }
-.a11y-toggle {
+/* Кнопки панелі: видимий підпис, щоб їх помітили всі, а не лише користувачі клавіатури */
+.a11y-bar {
   position: fixed;
   left: 12px;
   bottom: 16px;
   z-index: 40;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
+  display: flex;
+  gap: 8px;
+}
+.a11y-toggle,
+.a11y-toc-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 22px;
   border: 2px solid var(--brand-bg);
   background: var(--brand-primary);
   color: var(--brand-on-primary);
+  font: 600 16px/1.2 var(--font-body);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
 }
+.a11y-toggle svg { width: 26px; height: 26px; flex: none; }
+.a11y-toc-button { padding-left: 14px; }
+.a11y-toggle:hover,
+.a11y-toc-button:hover { filter: brightness(1.15); }
+.a11y-toggle[aria-expanded='true'],
+.a11y-toc-button[aria-expanded='true'] {
+  background: var(--brand-secondary);
+  color: var(--brand-on-secondary);
+}
+.a11y--deck .a11y-bar { left: auto; bottom: auto; top: 12px; right: 12px; }
 .a11y-panel {
   position: fixed;
   left: 12px;
@@ -37,6 +55,7 @@
   border-radius: 10px;
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
 }
+.a11y--deck .a11y-panel { left: auto; bottom: auto; top: 68px; right: 12px; max-height: calc(100vh - 80px); }
 .a11y-panel[hidden] { display: none; }
 .a11y-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .a11y-head h2 { margin: 0; font-family: var(--font-heading); font-size: 22px; color: var(--brand-heading); }
@@ -100,7 +119,8 @@ html.theme-contrast .reveal pre code,
 html.theme-contrast .reveal blockquote,
 html.theme-contrast .reveal table { outline: 2px solid #fff; }
 html.theme-contrast .reveal th { border-bottom: 2px solid #fff; }
-html.theme-contrast .a11y-toggle { border-color: #ffff00; }
+html.theme-contrast .a11y-toggle,
+html.theme-contrast .a11y-toc-button { border-color: #ffff00; }
 
 /* Ілюстрації з прозорим фоном розраховані на світлий фон — даємо їм підкладку */
 html.theme-dark .reveal .slides img:not(.brand-title-logo, .brand-footer img),

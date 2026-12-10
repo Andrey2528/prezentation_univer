@@ -27,6 +27,7 @@ const DEFAULTS = {
   slideSkipLinksId: 'table-of-contents',
   globalSkipLinkText: 'Перейти до змісту слайдів',
   tocLabel: 'Зміст слайдів',
+  tocButtonText: 'Зміст слайдів',
   slideLabel: (h, v) => (v === undefined ? `Слайд ${h + 1}` : `Слайд ${h + 1}, підслайд ${v + 1}`),
 };
 
@@ -113,20 +114,66 @@ export default function RevealA11y(userOptions = {}) {
     if (controls) controls.after(nav);
     else root.append(nav);
 
+    // Видима кнопка «Зміст слайдів» — для тих, хто користується мишею чи сенсорним екраном
+    // (в оригіналі зміст з'являвся лише при навігації клавішею Tab)
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'a11y-toc-button';
+    button.textContent = options.tocButtonText;
+    button.setAttribute('aria-controls', options.slideSkipLinksId);
+    button.setAttribute('aria-expanded', 'false');
+    const bar = document.querySelector('.a11y-bar');
+    if (bar) bar.prepend(button);
+    else {
+      button.classList.add('is-standalone');
+      document.body.append(button);
+    }
+
     dom.skip = skip;
     dom.nav = nav;
+    dom.button = button;
 
-    const show = () => nav.classList.add('is-open');
+    const setOpen = (state) => {
+      nav.classList.toggle('is-open', state);
+      button.setAttribute('aria-expanded', String(state));
+    };
+    const show = () => setOpen(true);
     const hideIfOutside = () =>
       setTimeout(() => {
-        if (!nav.contains(document.activeElement)) nav.classList.remove('is-open');
+        if (!nav.contains(document.activeElement)) setOpen(false);
       });
+
+    // Натискання кнопки, коли зміст відкритий, закриває його (mousedown — до втрати фокуса змістом)
+    let wasOpen = false;
+    let openedBy = null; // куди повернути фокус після Esc
+    button.addEventListener('mousedown', () => (wasOpen = nav.classList.contains('is-open')));
+    button.addEventListener('click', () => {
+      if (wasOpen) {
+        wasOpen = false;
+        setOpen(false);
+        return;
+      }
+      openedBy = button;
+      show();
+      (nav.querySelector('a[aria-current]') || nav.querySelector('a'))?.focus();
+    });
 
     skip.addEventListener('click', (e) => {
       e.preventDefault();
+      openedBy = skip;
       show();
       nav.querySelector('a')?.focus();
     });
+    const markCurrent = () => {
+      const current = reveal.getCurrentSlide();
+      nav.querySelectorAll('a').forEach((a, i) => {
+        if (leafSlides(reveal)[i] === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    markCurrent();
+    reveal.on('slidechanged', markCurrent);
+
     nav.addEventListener('focusin', show);
     nav.addEventListener('focusout', hideIfOutside);
     nav.addEventListener('keydown', (e) => {
@@ -135,15 +182,15 @@ export default function RevealA11y(userOptions = {}) {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        nav.classList.remove('is-open');
-        skip.focus();
+        setOpen(false);
+        (openedBy || skip).focus();
       }
     });
     nav.addEventListener('click', (e) => {
       const a = e.target.closest('a');
       if (!a) return;
       e.preventDefault();
-      nav.classList.remove('is-open');
+      setOpen(false);
       reveal.slide(Number(a.dataset.h), Number(a.dataset.v));
       // Фокус на сам слайд, щоб екранний читач почав читати його вміст
       requestAnimationFrame(() => {
@@ -173,6 +220,7 @@ export default function RevealA11y(userOptions = {}) {
     },
     destroy() {
       dom.skip?.remove();
+      dom.button?.remove();
       dom.nav?.remove();
     },
   };
