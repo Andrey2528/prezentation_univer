@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/noto-serif": "^5.3.1",
     "reveal.js": "^6.0.2"
   },
   "devDependencies": {

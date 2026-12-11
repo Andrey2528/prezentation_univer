@@ -139,3 +139,36 @@ html.theme-contrast .reveal .slides img:not(.brand-title-logo, .brand-footer img
   .reveal .brand-title-logo,
   .reveal .brand-footer img { forced-color-adjust: none; }
 }
+
+/* --- Наші налаштування всередині панелі revealjs-a11y (src/a11y-panel.js → initDeckA11y) --- */
+.revealjs-a11y-menu .univer-a11y-themes { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; text-align: left; }
+.univer-a11y-themes > .revealjs-a11y-menu-label { flex-basis: 100%; }
+.univer-a11y-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.univer-a11y-radio input { width: 18px; height: 18px; margin: 0; }
+/* Панель плагіна завжди світла, незалежно від теми слайдів, тож кольори тут фіксовані */
+.univer-a11y-textmode { color: #0058A8; text-decoration: underline; text-underline-offset: 0.15em; }
+.univer-a11y-radio input { accent-color: #00285C; }
+/* Виправлення контрасту кнопки плагіна (#4a90d9 на світлому тлі — лише 3.2:1) */
+.revealjs-a11y-menu .revealjs-a11y-menu-local-font { color: #1A5A9E; border-color: #1A5A9E; }
+
+/* Збільшений текст із панелі доступності: слайд прокручується замість автоматичного ущільнення */
+html.a11y-text-enlarged .reveal .slides section:not(.stack) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html.a11y-text-enlarged .reveal .brand-footer { display: none; }
+
+/* Текстова версія (revealjs-a11y): зображення не ширші за екран, герб — невеликий */
+.revealjs-a11y-transcript img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 720px);
+  max-height: 60vh;
+}
+.revealjs-a11y-transcript .brand-title-logo { max-height: 120px; }

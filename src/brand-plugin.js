@@ -141,6 +141,9 @@ export function applyBrand(root, { brand, deckMeta }) {
 export function fitSlide(section) {
   if (!section || section.classList.contains('stack')) return false;
   section.classList.remove('is-dense', 'is-dense-2');
+  delete section.dataset.overflow;
+  // Користувач сам збільшив текст у панелі доступності — не зменшуємо, слайд прокручується
+  if (document.documentElement.classList.contains('a11y-text-enlarged')) return false;
   const overflows = () => section.scrollHeight > section.clientHeight + 2;
   if (!overflows()) return false;
   section.classList.add('is-dense');

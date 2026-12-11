@@ -38,6 +38,144 @@ export function applyPrefs(prefs) {
 
 const ICON = `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M4 7.5l8 1.5 8-1.5M12 9v5m0 0l-3.5 7M12 14l3.5 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+function textModeLink() {
+  const scrollView = new URLSearchParams(location.search).get('view') === 'scroll';
+  const url = new URL(location.href);
+  if (scrollView) url.searchParams.delete('view');
+  else url.searchParams.set('view', 'scroll');
+  return {
+    href: url.pathname + url.search + url.hash,
+    text: scrollView ? 'Повернутися до режиму слайдів' : 'Текстовий режим: усі слайди однією сторінкою',
+  };
+}
+
+// ---------- Сторінка презентації: одна об'єднана панель ----------
+//
+// Основа — панель плагіна revealjs-a11y (src/vendor/revealjs-a11y): розмір і вибір шрифту,
+// інтервали, кольоровий фільтр, підкреслення посилань, текстова версія, вказівник.
+// Сюди додаються наші налаштування, яких у плагіні немає: колірні теми, перевірені на
+// контраст за брендбуком, вимкнення анімацій і текстовий режим. Висока контрастність
+// плагіна прихована — її замінює наша тема «Висока контрастність».
+
+const MENU_ID = 'revealjs-a11y-menu';
+
+/** Кнопка «Доступність» у правому верхньому куті. Повертає prefs для старту Reveal. */
+export function initDeckA11y({ getDeck, onChange }) {
+  let prefs = loadPrefs();
+  // Розмір тексту та інтервали на слайдах регулює плагін — власні не накладаємо
+  const applyDeck = () => applyPrefs({ ...prefs, scale: 1, readable: false });
+  applyDeck();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'a11y a11y--deck';
+  wrap.setAttribute('data-prevent-swipe', '');
+  wrap.innerHTML = `
+    <div class="a11y-bar">
+      <button type="button" class="a11y-toggle" aria-haspopup="dialog" aria-controls="${MENU_ID}"
+        aria-keyshortcuts="A Alt+A" title="Налаштування доступності (A)">
+        ${ICON}<span class="a11y-toggle-text">Доступність</span>
+      </button>
+    </div>
+    <div class="sr-only" aria-live="polite" data-a11y-status></div>`;
+  document.body.prepend(wrap);
+  const status = wrap.querySelector('[data-a11y-status]');
+
+  // Панель плагіна відкривається його ж клавішею (A)
+  const openMenu = () => getDeck()?.triggerKey(65);
+  wrap.querySelector('.a11y-toggle').addEventListener('click', openMenu);
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.altKey && e.code === 'KeyA') {
+        e.preventDefault();
+        e.stopPropagation();
+        openMenu();
+      }
+    },
+    true
+  );
+
+  const update = (patch, message) => {
+    prefs = { ...prefs, ...patch };
+    applyDeck();
+    save(prefs);
+    if (message) status.textContent = message;
+    onChange?.(prefs);
+  };
+
+  return {
+    prefs,
+    /** Викликати після Reveal.initialize: додає наші розділи в панель плагіна. */
+    extendMenu() {
+      const menu = document.getElementById(MENU_ID);
+      const body = menu?.querySelector('.revealjs-a11y-menu-body');
+      if (!body) return;
+
+      const P = 'revealjs-a11y';
+      const section = document.createElement('fieldset');
+      section.className = `${P}-menu-group univer-a11y-group`;
+      const themes = [
+        ['brand', 'Фірмова'],
+        ['dark', 'Темна'],
+        ['contrast', 'Висока контрастність'],
+      ];
+      const link = textModeLink();
+      section.innerHTML = `
+        <legend>Тема та режим</legend>
+        <div class="${P}-menu-row univer-a11y-themes" role="radiogroup" aria-labelledby="univer-a11y-theme-label">
+          <span class="${P}-menu-label" id="univer-a11y-theme-label">Колірна тема</span>
+          ${themes
+            .map(
+              ([value, label]) =>
+                `<label class="univer-a11y-radio"><input type="radio" name="univer-a11y-theme" value="${value}"> ${label}</label>`
+            )
+            .join('')}
+        </div>
+        <div class="${P}-menu-row">
+          <span class="${P}-menu-label" id="univer-a11y-motion-label">Вимкнути анімації</span>
+          <button type="button" role="switch" aria-checked="false" aria-labelledby="univer-a11y-motion-label"
+            class="${P}-menu-switch" data-univer="motion">
+            <span class="${P}-menu-switch-track" aria-hidden="true"><span class="${P}-menu-switch-thumb" aria-hidden="true"></span></span>
+          </button>
+        </div>
+        <div class="${P}-menu-row">
+          <a class="univer-a11y-textmode" href="${link.href}">${link.text}</a>
+        </div>`;
+      body.prepend(section);
+
+      const motion = section.querySelector('[data-univer="motion"]');
+      const sync = () => {
+        section.querySelectorAll('input[name="univer-a11y-theme"]').forEach((i) => (i.checked = i.value === prefs.theme));
+        motion.setAttribute('aria-checked', String(prefs.reducedMotion));
+      };
+      section.addEventListener('change', (e) => {
+        if (e.target.name === 'univer-a11y-theme') {
+          update({ theme: e.target.value }, `Тема: ${e.target.parentElement.textContent.trim()}`);
+        }
+      });
+      motion.addEventListener('click', () => {
+        update({ reducedMotion: !prefs.reducedMotion }, prefs.reducedMotion ? 'Анімації увімкнено' : 'Анімації вимкнено');
+        sync();
+      });
+
+      // «Скинути все» плагіна скидає й наші налаштування
+      menu.querySelector(`.${P}-menu-reset`)?.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+        prefs = defaultPrefs();
+        update({});
+        sync();
+      });
+
+      // Висока контрастність плагіна дублює нашу тему — прибираємо її рядок
+      menu.querySelector('[data-setting="high-contrast"]')?.closest(`.${P}-menu-row`)?.remove();
+
+      sync();
+    },
+  };
+}
+
+// ---------- Головна сторінка і редактор: власна панель ----------
+
 /**
  * @param {{ onChange?: (prefs) => void, deckId?: string|null }} opts
  */

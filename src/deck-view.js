@@ -5,11 +5,19 @@ import RevealMarkdown from 'reveal.js/plugin/markdown';
 import RevealNotes from 'reveal.js/plugin/notes';
 import RevealA11y from './vendor/reveal-a11y/index.js';
 import './vendor/reveal-a11y/reveal-a11y.css';
+// Розширена панель доступності (revealjs-a11y, MIT © Mickaël Canouil) з українським перекладом
+import './vendor/revealjs-a11y/a11y.js';
+import './vendor/revealjs-a11y/a11y.css';
+// Додаткові шрифти для панелі (з кирилицею; завантажуються лише коли їх обрано)
+import '@fontsource/noto-sans/400.css';
+import '@fontsource/noto-sans/700.css';
+import '@fontsource/noto-serif/400.css';
+import '@fontsource/noto-serif/700.css';
 
 import brand from './theme/brand.json';
 import { parseFrontMatter } from './frontmatter.js';
 import { applyBrand, createBrandPlugin, fitSlide } from './brand-plugin.js';
-import { applyPrefs, initA11yPanel, loadPrefs } from './a11y-panel.js';
+import { applyPrefs, initDeckA11y, loadPrefs } from './a11y-panel.js';
 import { assetUrls, getDeck } from './store.js';
 
 const params = new URLSearchParams(location.search);
@@ -107,10 +115,10 @@ export async function renderDeck(id, { onError }) {
   document.title = `${meta.title || 'Презентація'} — ${brand.meta.shortName}`;
 
   const printing = /print-pdf/.test(location.search);
-  const prefs = printing
-    ? loadPrefs()
-    : initA11yPanel({
-        deckId: id,
+  const a11y = printing
+    ? null
+    : initDeckA11y({
+        getDeck: () => Reveal,
         onChange(p) {
           Reveal.configure({ transition: p.reducedMotion ? 'none' : 'slide' });
           requestAnimationFrame(() => {
@@ -119,7 +127,8 @@ export async function renderDeck(id, { onError }) {
           });
         },
       });
-  if (printing) applyPrefs({ ...prefs, theme: 'brand', scale: 1 });
+  const prefs = a11y?.prefs ?? loadPrefs();
+  if (printing) applyPrefs({ ...prefs, theme: 'brand', scale: 1, readable: false });
 
   const { revealEl, slides } = buildRevealDom(meta);
   slides.append(markdownSection(resolvePaths(body, source.resolve)));
@@ -139,15 +148,62 @@ export async function renderDeck(id, { onError }) {
     transition: prefs.reducedMotion ? 'none' : 'slide',
     scrollActivationWidth: 600,
     ...(params.get('view') === 'scroll' ? { view: 'scroll' } : {}),
-    // reveal-a11y — після brand-plugin, щоб використати вже готові підписи слайдів
-    plugins: [RevealMarkdown, createBrandPlugin({ brand, deckMeta: meta }), RevealA11y(), RevealNotes],
+    // Плагіни доступності — після brand-plugin, щоб використати вже готові підписи слайдів:
+    //  - reveal-a11y (Marcy Sutton): «Перейти до змісту» і кнопка «Зміст слайдів»;
+    //  - revealjs-a11y (Mickaël Canouil): панель налаштувань, текстова версія, оголошення,
+    //    фокус на новому слайді та ізоляція неактивних слайдів (тому в reveal-a11y вона вимкнена).
+    plugins: [
+      RevealMarkdown,
+      createBrandPlugin({ brand, deckMeta: meta }),
+      RevealA11y({ hideInactiveSlides: false }),
+      window.RevealjsA11y,
+      RevealNotes,
+    ],
+    revealjsA11y: {
+      menu: { enabled: true, shortcut: 'a', position: 'right' },
+      highContrast: false,
+      fontSizeMin: 80,
+      fontSizeMax: 200,
+      fontFamilies: [
+        { name: 'Фірмовий (як у брендбуку)', value: '' },
+        { name: 'Noto Sans — без зарубок', value: "'Noto Sans', 'Segoe UI', Arial, sans-serif" },
+        { name: 'Noto Serif — із зарубками', value: "'Noto Serif', Georgia, serif" },
+        { name: 'Моноширинний', value: 'ui-monospace, Menlo, Consolas, monospace' },
+      ],
+      pointerIndicator: true,
+      transcript: { enabled: true, print: false },
+    },
   });
+  a11y?.extendMenu();
+  watchTextAdjustments(revealEl);
 
   localizeControls(revealEl);
   fitSlide(Reveal.getCurrentSlide());
   Reveal.on('slidechanged', (e) => fitSlide(e.currentSlide));
   document.documentElement.dataset.deckReady = 'true';
   window.deck = Reveal; // для автоматизованих тестів (npm run audit / npm run pdf)
+}
+
+/**
+ * Коли користувач збільшує шрифт або інтервали в панелі доступності, текст не повинен
+ * автоматично зменшуватися назад (це звело б налаштування нанівець, WCAG 1.4.4/1.4.12).
+ * Замість ущільнення слайд стає прокручуваним, а декоративний футер ховається.
+ */
+function watchTextAdjustments(revealEl) {
+  const slidesEl = revealEl.querySelector('.slides');
+  const check = () => {
+    const size = parseFloat(slidesEl.style.fontSize) || 100;
+    // Інтервали і шрифт плагін задає класами *-override (кольоровий фільтр не враховуємо)
+    const custom = /revealjs-a11y-(line-height|letter-spacing|word-spacing|font)-override/.test(revealEl.className);
+    const enlarged = size > 100 || custom;
+    if (document.documentElement.classList.contains('a11y-text-enlarged') === enlarged) return;
+    document.documentElement.classList.toggle('a11y-text-enlarged', enlarged);
+    requestAnimationFrame(() => fitSlide(Reveal.getCurrentSlide()));
+  };
+  const observer = new MutationObserver(check);
+  observer.observe(slidesEl, { attributes: true, attributeFilter: ['style'] });
+  observer.observe(revealEl, { attributes: true, attributeFilter: ['style', 'class'] });
+  check();
 }
 
 // ---------- Живий перегляд у редакторі (сторінка в iframe) ----------
